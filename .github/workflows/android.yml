@@ -1,0 +1,42 @@
+
+name: Construire FOB Android
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'FOB_Android_Studio.zip'
+      - '.github/workflows/android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Télécharger le projet
+        uses: actions/checkout@v4
+
+      - name: Installer Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Installer Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extraire le projet
+        run: |
+          unzip -q FOB_Android_Studio.zip -d source
+
+      - name: Compiler FOB
+        run: |
+          cd source/FOB_Android
+          gradle assembleDebug
+
+      - name: Récupérer le APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FOB-APK
+          path: source/FOB_Android/app/build/outputs/apk/debug/app-debug.apk
