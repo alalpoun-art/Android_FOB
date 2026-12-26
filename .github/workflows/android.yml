@@ -1,0 +1,77 @@
+name: Construire FOB Android
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'FOB_Android_Studio.zip'
+      - '.github/workflows/android.yml'
+
+jobs:
+  construire:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Télécharger le projet
+        uses: actions/checkout@v4
+
+      - name: Installer Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Installer Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Vérifier et extraire le projet Android
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -f "FOB_Android_Studio.zip" ]; then
+            echo "Erreur : FOB_Android_Studio.zip est introuvable à la racine du dépôt."
+            exit 1
+          fi
+          mkdir -p android_src
+          unzip -q FOB_Android_Studio.zip -d android_src
+          echo "Contenu extrait :"
+          find android_src -maxdepth 3 -type f | head -80
+
+      - name: Compiler FOB
+        shell: bash
+        run: |
+          set -euo pipefail
+          GRADLEW="$(find android_src -type f -name gradlew -print -quit)"
+          if [ -z "$GRADLEW" ]; then
+            echo "Erreur : aucun fichier gradlew trouvé dans l'archive."
+            echo "Vérifie que FOB_Android_Studio.zip contient bien le projet Android complet."
+            exit 1
+          fi
+
+          PROJECT_DIR="$(dirname "$GRADLEW")"
+          echo "Projet Gradle trouvé dans : $PROJECT_DIR"
+          cd "$PROJECT_DIR"
+          chmod +x ./gradlew
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Préparer le fichier APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="$(find android_src -type f -path '*/build/outputs/apk/debug/*.apk' -print -quit)"
+          if [ -z "$APK" ]; then
+            echo "Erreur : aucun APK debug n'a été généré."
+            exit 1
+          fi
+          cp "$APK" FOB-Android-debug.apk
+          echo "APK prêt : FOB-Android-debug.apk"
+
+      - name: Récupérer le APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FOB-APK
+          path: FOB-Android-debug.apk
+          if-no-files-found: error
+          retention-days: 14
