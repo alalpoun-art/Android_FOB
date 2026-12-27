@@ -23,10 +23,18 @@ private:
     void MoveRight(float Value);
     void Turn(float Value);
     void LookUp(float Value);
+    void StartSprint();
+    void StopSprint();
 
     UPROPERTY(VisibleAnywhere, Category="Camera")
     TObjectPtr<USpringArmComponent> CameraBoom;
 
     UPROPERTY(VisibleAnywhere, Category="Camera")
     TObjectPtr<UCameraComponent> FollowCamera;
+
+    UPROPERTY(EditDefaultsOnly, Category="Movement")
+    float WalkSpeed = 420.f;
+
+    UPROPERTY(EditDefaultsOnly, Category="Movement")
+    float SprintSpeed = 650.f;
 };
