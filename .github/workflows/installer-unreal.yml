@@ -3,6 +3,12 @@ name: Installer le projet Unreal FOB
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feature/fob-unreal-engine-5
+    paths:
+      - 'FOB_UnrealEngine5_CORRECTION_GITHUB.zip'
+      - '.github/workflows/installer-unreal.yml'
 
 permissions:
   contents: write
