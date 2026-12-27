@@ -1,0 +1,32 @@
+
+name: Installer le projet Unreal FOB
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  installer:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+        with:
+          ref: feature/fob-unreal-engine-5
+
+      - name: Décompresser le projet
+        run: |
+          unzip -o FOB_UnrealEngine5_CORRECTION_GITHUB.zip -d .
+          test -f FOB_UnrealEngine5/FOB_UnrealEngine5.uproject
+          test -d FOB_UnrealEngine5/Config
+          test -d FOB_UnrealEngine5/Source
+
+      - name: Enregistrer les fichiers
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add FOB_UnrealEngine5/
+          git commit -m "Installer la structure du projet Unreal FOB" || echo "Aucun changement"
+          git push
