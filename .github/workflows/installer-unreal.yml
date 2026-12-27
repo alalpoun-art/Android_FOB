@@ -7,6 +7,7 @@ on:
     branches:
       - feature/fob-unreal-engine-5
     paths:
+      - 'FOB_UnrealEngine5_CONTROLES_V1.zip'
       - 'FOB_UnrealEngine5_CORRECTION_GITHUB.zip'
       - '.github/workflows/installer-unreal.yml'
 
@@ -24,7 +25,12 @@ jobs:
 
       - name: Décompresser le projet
         run: |
-          unzip -o FOB_UnrealEngine5_CORRECTION_GITHUB.zip -d .
+          if [ -f FOB_UnrealEngine5_CONTROLES_V1.zip ]; then
+            ZIP_FILE="FOB_UnrealEngine5_CONTROLES_V1.zip"
+          else
+            ZIP_FILE="FOB_UnrealEngine5_CORRECTION_GITHUB.zip"
+          fi
+          unzip -o "$ZIP_FILE" -d .
           test -f FOB_UnrealEngine5/FOB_UnrealEngine5.uproject
           test -d FOB_UnrealEngine5/Config
           test -d FOB_UnrealEngine5/Source
@@ -34,5 +40,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add FOB_UnrealEngine5/
-          git commit -m "Installer la structure du projet Unreal FOB" || echo "Aucun changement"
+          git commit -m "Installer les contrôles du personnage FOB" || echo "Aucun changement"
           git push
