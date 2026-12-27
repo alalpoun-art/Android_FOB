@@ -1,0 +1,43 @@
+name: FOB UE5 - Build Android (runner UE5 requis)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    # Runner Windows personnel avec Unreal Engine et toolchain Android installés.
+    runs-on: [self-hosted, Windows, X64, UE5-Android]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Vérifier Unreal Engine
+        shell: pwsh
+        run: |
+          if (-not $env:UE_ROOT) {
+            throw "La variable UE_ROOT doit pointer vers le dossier Unreal Engine (ex: C:\Program Files\Epic Games\UE_5.4)."
+          }
+          $uat = Join-Path $env:UE_ROOT "Engine\Build\BatchFiles\RunUAT.bat"
+          if (-not (Test-Path $uat)) {
+            throw "RunUAT.bat introuvable : vérifie UE_ROOT et l'installation UE5."
+          }
+          Write-Host "Unreal Engine trouvé : $uat"
+
+      - name: Compiler et empaqueter Android ARM64
+        shell: pwsh
+        run: |
+          $uat = Join-Path $env:UE_ROOT "Engine\Build\BatchFiles\RunUAT.bat"
+          & $uat BuildCookRun `
+            -project="$((Get-Location).Path)\FOB_UnrealEngine5.uproject" `
+            -noP4 -platform=Android -clientconfig=Development `
+            -build -cook -stage -pak -archive `
+            -archivedirectory="$((Get-Location).Path)\Build\Android" `
+            -cookflavor=ASTC
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Publier les fichiers générés
+        uses: actions/upload-artifact@v4
+        with:
+          name: FOB-UE5-Android
+          path: Build/Android/**
+          if-no-files-found: error
